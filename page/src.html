@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Databricks ontology guide</title>
+<meta name="claude:search" content="Interactive study guide to Databricks Unity Ontology (also called Genie Ontology), taught through one card-fraud example. Readers switch parts of an ontology on and watch the answer change, play an animated flow diagram and a fraud-maturity chart, then follow a twelve-step lab with copyable SQL and Python and a quiz. White and deep teal, bulletin style.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e9eeee);--mute:light-dark(#56606a,#a0adb0);--rule:light-dark(#d5dadd,#2b383b);--soft:light-dark(#f1f5f5,#152023);--teal:light-dark(#0b5d63,#4fc0c4);--deep:light-dark(#0b5d63,#0d3a3f);--ondeep:#fff;--bar:light-dark(#0b7a80,#2ba6ab);--grey:light-dark(#b4bfc3,#52646a);--hot:light-dark(#b9430f,#ff8a57);--hotbar:light-dark(#e0602a,#e76624)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+section>*,header>*,footer>*,nav>*{max-width:1240px;margin-inline:auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);margin:0 auto 14px}h2{font-size:clamp(27px,3.2vw,38px);margin-block:0 14px}
+h3{font-size:19px;line-height:1.3;margin:0 0 6px}p{margin:0 0 14px;max-width:70ch}section>p,header>p{max-width:1240px}section>p>span,header>p>span{display:block;max-width:70ch}
+a{color:var(--teal)}.mute{color:var(--mute)}.sm{font-size:14px}
+.deep{background:var(--deep);color:var(--ondeep)}.deep a,.deep .mute{color:#cfe6e7}.softb{background:var(--soft)}
+nav{position:static;border-block:1px solid var(--rule);background:var(--bg);z-index:5;padding:0 max(5vw,16px)}
+nav div{display:flex;gap:4px;overflow-x:auto}nav a{flex:none;padding:12px 12px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;min-height:44px}nav a:hover{color:var(--teal);text-decoration:underline}
+@media(min-width:900px){nav{position:sticky;top:0}}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:9px 16px;border:1px solid var(--teal);background:transparent;color:var(--teal);border-radius:4px;cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+:focus-visible{outline:3px solid var(--hotbar);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll,pre{overflow-x:auto}
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);margin-top:26px;border-top:2px solid var(--ink);padding-top:22px}
+.sim fieldset{border:0;padding:0;margin:0 0 16px}.sim legend{font-weight:600;padding:0;margin-bottom:6px}
+.sim label{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--rule);cursor:pointer;min-height:44px}.sim label span span{display:block;color:var(--mute);font-size:14px;line-height:1.4}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--bar);margin:1px 0 0}
+.ask{font-weight:600;font-size:18px;margin-bottom:10px}
+#list{position:relative;list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;margin-bottom:6px;background:var(--soft);transition:opacity .3s,background .3s}
+#list li.mod{background:light-dark(#d9ebec,#12383c)}#list li.win{background:var(--deep);color:#fff}#list li.off{opacity:.55;text-decoration:line-through}
+#list b{display:block;line-height:1.3}#list small{font-size:13px;line-height:1.35;display:block}#list strong{font-size:20px;font-variant-numeric:tabular-nums}
+.out{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;border-top:1px solid var(--rule);padding-top:14px;margin-top:12px;min-height:118px}
+.out output{font:400 clamp(46px,7vw,78px)/1 "Libre Caslon Text",Georgia,serif;font-variant-numeric:tabular-nums}.out output small{font:500 15px Inter,sans-serif;margin-left:4px}
+.good{color:var(--teal)}.bad{color:var(--hot)}
+/* layout */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,4vw,56px)}
+.fig{margin:0 auto}figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:80ch}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;fill:currentColor}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}th{text-align:start;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0;vertical-align:bottom}td{border-bottom:1px solid var(--rule);padding:10px 12px 10px 0;vertical-align:top}td:first-child{font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.flow{min-width:680px}.flow g{transition:opacity .35s}.flow .dim{opacity:.18}
+/* columns chart */
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.4vw,18px);height:290px;align-items:end;border-bottom:1px solid var(--ink);margin-top:8px}
+.cols div{position:relative;height:100%}.cols i{position:absolute;inset:auto 0 0;border:1px dashed var(--mute);border-bottom:0;border-radius:4px 4px 0 0}.cols u{position:absolute;inset:auto 0 0;background:var(--bar);border-radius:4px 4px 0 0;transition:height .7s cubic-bezier(.3,.7,.2,1)}.cols u.y{background:var(--hotbar)}
+.cols b{position:absolute;left:0;right:0;text-align:center;font-size:15px;transition:bottom .7s cubic-bezier(.3,.7,.2,1);font-variant-numeric:tabular-nums}
+.xl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.4vw,18px);text-align:center;font-size:14px;margin:6px 0 14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--bar);margin:0}
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;align-items:center;font-size:15px}.bars>span{max-width:210px}.bars div{display:flex;align-items:center;gap:8px;font-weight:600;font-variant-numeric:tabular-nums}.bars i{height:22px;background:var(--grey);border-radius:0 4px 4px 0;display:block;flex:none}.bars i.k{background:var(--bar)}.bars i.k:hover,.bars i:hover{filter:brightness(1.12)}
+/* steps */
+.step{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(18px,3vw,44px);border-top:1px solid var(--rule);padding:30px 0}
+.step h3{font-size:22px;font-family:"Libre Caslon Text",Georgia,serif;font-weight:400}
+.step ol,.step ul,.two ul{padding-left:20px;margin:0 0 14px}.step li{margin-bottom:6px}
+.done{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:500;cursor:pointer}
+.code{position:relative;margin-bottom:14px}.code pre{margin:0;background:light-dark(#10282b,#091012);color:#e4eeee;padding:52px 18px 18px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-radius:4px;max-height:430px;overflow:auto;tab-size:2}
+.code button{position:absolute;right:8px;top:6px;min-height:40px;padding:4px 14px;background:#e4eeee;color:#10282b;border:0;z-index:1}.code span{position:absolute;left:18px;top:14px;color:#a9c6c8;font-size:13px;z-index:1}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.check{background:light-dark(#e3f0f0,#12282b);padding:14px 16px;margin-bottom:14px}.warn{background:light-dark(#fdebe2,#36200f);padding:14px 16px;margin-bottom:14px}.check p:last-child,.warn p:last-child{margin:0}
+.prog{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;margin:6px auto 4px}.prog i{display:block;height:100%;background:var(--bar);width:0;transition:width .4s}
+.traps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(22px,4vw,56px)}.traps p{margin:0}
+.q{border-top:1px solid var(--rule);padding:20px 0}.q .row{flex-direction:column;align-items:stretch}.q button{text-align:start;font-weight:500;color:var(--ink);border-color:var(--rule);line-height:1.4}.q button.r{background:var(--deep);color:#fff}.q button.w{border-color:var(--hotbar);border-width:2px}.q p{margin:12px 0 0}
+.weeks{display:grid;gap:10px}.weeks div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.3)}
+@media(max-width:820px){.sim,.two,.step,.traps{grid-template-columns:minmax(0,1fr)}.sim>div:last-child{order:-1}.cols{height:230px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:500;color:var(--mute);font-size:13px}.bars>span{max-width:120px}.out{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.dot{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<header>
+<h1>One question, four fraud rates, one governed answer</h1>
+<p><span>Unity Ontology is the Databricks layer that tells AI agents what your business terms mean and which source to trust. This guide teaches it on a card issuer's fraud desk, then walks you through building it. Switch each part on and watch what an agent would answer.</span></p>
+<div class="sim">
+ <div>
+  <fieldset><legend>Your ontology</legend>
+   <label><input type="checkbox" id="t-lock"><span>Restrict the old Ops dashboard<span>Take away access, so snippets learned from it stop reaching the user</span></span></label>
+   <label><input type="checkbox" id="t-mv"><span>Create the metric view<span>One governed SQL definition of fraud rate</span></span></label>
+   <label><input type="checkbox" id="t-cert"><span>Certify it<span>Tell every agent that Risk vouches for it</span></span></label>
+   <label><input type="checkbox" id="t-page"><span>Publish the "Fraud rate" Page<span>The definition, its synonyms and its caveats in plain words</span></span></label>
+  </fieldset>
+  <div class="row"><button class="main" id="play">Play the build</button><button id="reset">Start over</button></div>
+ </div>
+ <div>
+  <p class="ask">"What was our fraud rate in July 2026?"</p>
+  <ol id="list" aria-label="What the agent finds, best source first"></ol>
+  <div class="out" aria-live="polite"><output id="ans"></output><p id="why" style="margin:0"></p></div>
+ </div>
+</div>
+<p class="sm mute" style="margin-top:14px"><span>The four numbers are real query results from the synthetic lab data below, in basis points (bps): 1 bp is one cent lost per $100 spent. The Ops figure counts cases per 10,000 authorizations instead. The ordering is a simplified teaching model. Databricks says it weighs certification, popularity, author and freshness, but does not publish the weights.</span></p>
+</header>
+
+<nav aria-label="Sections"><div><a href="#idea">The idea</a><a href="#flow">How it works</a><a href="#case">The fraud case</a><a href="#maturity">The hidden trap</a><a href="#build">Build it</a><a href="#library">More finance terms</a><a href="#traps">Risks</a><a href="#proof">Does it work?</a><a href="#plan">First month</a><a href="#quiz">Quiz</a></div></nav>
+
+<section id="idea">
+<h2>It is a context layer, not a graph database you design</h2>
+<p><span>If you have met ontologies before (OWL, RDF, Palantir), adjust your expectations. You don't declare classes and links in a schema language, and nothing here reasons its way to new facts. You publish definitions on top of Unity Catalog, Databricks learns further context from your team's work, and agents receive a ranked mix of both.</span></p>
+<div class="two" style="margin:26px auto 34px">
+ <div><h3>Learned knowledge</h3><p>Databricks builds this itself. It reads your metric views, dashboards and SQL queries, including queries that tools such as dbt run on Databricks, and stores short facts called <b>snippets</b>. You can't edit a snippet. You change the asset it came from, or overrule it.</p></div>
+ <div><h3>Modeled knowledge</h3><p>You write this: metric views, domains, Pages, certification and curated Genie Agents. It ranks above learned knowledge when the two disagree. Databricks advises modeling only the concepts that must be right and letting it learn the rest.</p></div>
+</div>
+<h3>If you know classic ontology terms, here is where each one lives</h3>
+<table class="stack"><thead><tr><th>Classic idea</th><th>In Databricks</th><th>On our fraud desk</th></tr></thead><tbody>
+<tr><td>Entity or class</td><td>A Page for the meaning, a table for the rows</td><td>"First-party fraud" Page, <code>fraud_case</code> table</td></tr>
+<tr><td>Property</td><td>Column comment, or a metric view field</td><td><code>is_settled</code>, <code>cohort_maturity</code></td></tr>
+<tr><td>Relationship</td><td>Joins in a metric view, related assets on a Page</td><td>A transaction has zero or one fraud case</td></tr>
+<tr><td>Rule</td><td>Measure expression, and the rule in words on a Page</td><td>Confirmed third-party cases only</td></tr>
+<tr><td>Taxonomy</td><td>Domains and subdomains, up to five levels</td><td>Fraud risk, then Card fraud</td></tr>
+<tr><td>Synonym</td><td>Synonyms on Pages, fields and measures</td><td>"fraud bps", "fraud-to-sales ratio"</td></tr>
+</tbody></table>
+<p class="sm mute" style="margin-top:12px"><span>This mapping is my translation, not a Databricks table. On naming: the docs say Unity Ontology, while the November 2026 launch post says Genie Ontology. They describe the same thing.</span></p>
+</section>
+
+<section id="flow" class="softb">
+<h2>What happens between a dashboard and an answer</h2>
+<div class="row" id="stages" style="margin-bottom:12px"></div>
+<p id="stagetext" style="min-height:4.8em;max-width:1240px" aria-live="polite"></p>
+<figure class="fig"><div class="scroll">
+<svg class="flow" viewBox="0 0 1000 400" role="img" aria-label="Work assets are learned as snippets, people add modeled knowledge, both are filtered by permission and ranked, then served to agents">
+<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<g data-s="0" id="g0"></g><g data-s="1" id="g1"></g><g data-s="2" id="g2"></g><g data-s="3" id="g3"></g>
+</svg></div>
+<figcaption>Only sources the person asking is allowed to see are used. The exception is Power BI: its snippets reach every user in the account. The order of the two middle boxes is simplified, since Databricks doesn't document the internals.</figcaption></figure>
+</section>
+
+<section id="case">
+<h2>Each team's fraud rate is right by its own rules</h2>
+<p><span>Our issuer has one million card authorizations from June to November 2026. Ask four teams for July's fraud rate and you get answers from 13.9 to 40.3 bps. No query is broken. They made different choices, and nobody wrote the choices down.</span></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Who</th><th>What counts as fraud</th><th>Divided by</th><th>Dated by</th><th>July 2026</th></tr></thead><tbody id="defs"></tbody></table></div>
+<h3 style="margin-top:44px">The entities behind the number</h3>
+<p><span>Pick a question to see which entities and links the agent needs. The link types matter: a transaction with two fraud cases would double its loss.</span></p>
+<div class="row" id="paths"></div>
+<figure class="fig" style="margin-top:14px"><div class="scroll"><svg class="flow" id="ent" viewBox="0 0 1000 330" role="img" aria-label="Account makes authorizations, a merchant accepts them, an authorization has zero or one fraud case, and fraud rate is computed from authorization and fraud case"></svg></div><figcaption id="pathtext" aria-live="polite" style="font-size:15px;color:var(--ink)"></figcaption></figure>
+</section>
+
+<section id="maturity" class="softb">
+<h2>November looks almost four times safer than June. It isn't.</h2>
+<p><span>Fraud is reported late. In this data a case arrives 1 to 118 days after the purchase, 39 on average, so recent months always look good. An agent that doesn't know this will announce a win that hasn't happened. Drag the date to see each month fill in.</span></p>
+<div class="row"><button class="main" id="mplay">Play six months</button><strong id="mlabel" aria-live="polite"></strong></div>
+<div class="cols" id="cols"></div><div class="xl" id="xl"></div>
+<label class="sm mute" for="snap">Report run at the end of</label><input type="range" id="snap" min="0" max="5" value="5" step="1">
+<p class="sm mute"><span>Gross fraud rate by transaction month, in bps. Teal months are mature (120 days or more since month end), orange ones are still filling in. The dashed outline is each month's level at 30 November. Case status is taken from the final snapshot.</span></p>
+<p><span><b>Why this belongs in an ontology:</b> no table schema shows it. An experienced analyst simply knows it. In step 8 you write it down as a Page called "Fraud cohort maturity", so agents can know it too.</span></p>
+</section>
+
+<section id="build">
+<h2>Build it in twelve steps</h2>
+<p><span>Plan on an afternoon, plus time to agree the definition. You need basic SQL and Unity Catalog knowledge. Code is copy-ready, and because the data is generated with fixed hash seeds, your numbers should match mine exactly.</span></p>
+<div class="prog"><i id="pbar"></i></div><p class="sm mute" id="ptext"></p>
+<div id="steps">
+
+<div class="step"><div><h3>1. Get the right access</h3><p>Most failed first attempts are permission problems. Ask for these before you start.</p></div><div>
+<table class="stack"><thead><tr><th>To do this</th><th>You need</th></tr></thead><tbody>
+<tr><td>Create data and metric view</td><td>Rights to create a catalog, or <code>USE CATALOG</code>, <code>USE SCHEMA</code> and <code>CREATE TABLE</code> in an existing one. A SQL warehouse, or a cluster on Runtime 18.1 or later for this lab.</td></tr>
+<tr><td>Create the domain</td><td><code>CREATE</code> on governed tags and <code>MANAGE DISCOVER</code>. Account and workspace admins have both by default.</td></tr>
+<tr><td>Tag and certify assets</td><td><code>ASSIGN</code> on the governed tag, plus ownership of the object or <code>APPLY TAG</code> on it</td></tr>
+<tr><td>Build the Genie Agent</td><td>Databricks SQL entitlement, and <code>CAN USE</code> on a pro or serverless warehouse</td></tr>
+<tr><td>Use Genie at all</td><td>Partner-powered AI features on, for account and workspace</td></tr></tbody></table></div></div>
+
+<div class="step"><div><h3>2. Agree the definition before opening Databricks</h3><p>This is the real ontology work, and it is a meeting. Put Risk, Finance and Disputes in one room and leave with six answers.</p></div><div>
+<table class="stack"><thead><tr><th>Decision</th><th>Our answer</th><th>Rejected</th></tr></thead><tbody>
+<tr><td>What counts</td><td>Confirmed third-party cases</td><td>Open cases, first-party disputes</td></tr>
+<tr><td>Measured by</td><td>Dollar value</td><td>Number of cases</td></tr>
+<tr><td>Divided by</td><td>Settled volume</td><td>All authorizations, which include declines</td></tr>
+<tr><td>Date basis</td><td>Transaction date</td><td>Report date</td></tr>
+<tr><td>Gross or net</td><td>Gross. Net gets its own name.</td><td>One name for both</td></tr>
+<tr><td>When to trust it</td><td>120 days after month end</td><td>Next morning</td></tr></tbody></table>
+<div class="check"><p><b>You're ready when</b> one named person owns the answer. They become the Page owner in step 8.</p></div></div></div>
+
+<div class="step"><div><h3>3. Create the lab data</h3><p>Three tables: 1,000,000 authorizations, 240 merchants, and the fraud cases reported by 30 November 2026.</p><p>Fraud is concentrated where you'd expect, in card-not-present digital goods, electronics and travel. All of it is synthetic.</p></div><div>{{02_data.sql}}
+<div class="check"><p><b>You should see</b> 2,249 rows in <code>fraud_case</code>, of which 1,324 are confirmed third-party fraud.</p></div></div></div>
+
+<div class="step"><div><h3>4. Reproduce the argument</h3><p>Run all four definitions side by side. Save this query, since it is the best slide you'll have for step 2.</p><p><b>Then make yourself a rival.</b> Put the first definition on a small dashboard called "Ops fraud weekly". You will overrule it in step 9, as you would a real legacy report.</p></div><div>{{01_conflict.sql}}
+<div class="check"><p><b>You should see</b> 18.1, 40.3, 23.5 and 13.9.</p></div></div></div>
+
+<div class="step"><div><h3>5. Describe the columns</h3><p>Genie relies on Unity Catalog names and descriptions. Comment the columns that can mislead someone, and say what each one must <em>not</em> be used for.</p></div><div>{{03_comments.sql}}</div></div>
+
+<div class="step"><div><h3>6. Turn the definition into a metric view</h3><p>This is the most valuable step. A metric view fixes <em>how</em> to calculate and leaves <em>how to slice</em> open, so every category, channel or month uses the same formula.</p><ul><li><b>joins</b> hold the relationships. <code>at_most_one_match</code> declares zero or one case per transaction. Databricks trusts this claim, so it must be true.</li><li><b>synonyms</b> let "fraud bps" find the right measure.</li><li><b>MEASURE()</b> builds one measure on another, so net can't drift from gross.</li></ul></div><div>{{04_metric_view.sql}}{{05_check.sql}}
+<div class="check"><p><b>You should see</b> gross 24.7 for June and 23.5 for July, both Mature, then a fall to 6.6 in November marked "Still developing". July net is 13.9.</p></div></div></div>
+
+<div class="step"><div><h3>7. Create the domain</h3><p>A domain is a business area. Underneath, it is a governed tag: tag an asset and it joins the domain. When "fraud rate" means one thing in cards and another in insurance, the domain helps the agent choose.</p><div class="warn"><p><b>The slash problem.</b> Subdomain tags look like <code>parent/child</code>, but the docs list <code>/</code> as not allowed in <code>CREATE GOVERNED TAG</code>. Create subdomains on the Discover page, which adds the prefix for you.</p></div></div><div>
+<ol><li>Run part 1 of the SQL below.</li><li>Open <b>Discover</b> and click <b>Create domain</b>. Select the <code>fraud_risk</code> tag, and set the display name to "Fraud risk".</li><li>Open the new domain and click <b>Create subdomain</b>, then <b>Create a tag</b>. Enter <code>card_fraud</code>.</li><li>Run part 3 of the SQL.</li><li>In the subdomain, click <b>Edit Sections</b>, then <b>Publish</b>. Now do the same in the parent, or the subdomain card won't show there.</li></ol>{{06_domain.sql}}
+<p class="sm mute">Tagging a whole schema also works, and its tables inherit the tag. Here only the governed metric view is tagged, so raw case tables stay out of the shop window.</p></div></div>
+
+<div class="step"><div><h3>8. Restrict publishing, then write four Pages</h3><p>A Page is the official meaning of a term. Genie One uses it ahead of learned knowledge and cites it.</p><div class="warn"><p><b>Do this first.</b> By default <em>every</em> account user can publish and edit Pages in a new domain. On the domain, open <b>Domain permissions</b>, remove Manage Pages from All account users and grant it to your definition owners.</p></div></div><div>
+<p>Write them by hand under <b>Discover, Pages, Create page</b>, or run this in a notebook. It saves drafts. Listing domains through the API needs <code>MANAGE DISCOVER</code>.</p>{{07_pages.py}}
+<ol><li>In Pages, click <b>Show drafts</b> and open each one.</li><li>Add the metric view under <b>Related assets</b>, and your policy document under <b>Sources</b>.</li><li>Set the owner from step 2, then <b>Publish</b>. Until then only the owner's Genie One chats use a draft.</li></ol></div></div>
+
+<div class="step"><div><h3>9. Signal what to trust and close off the rest</h3><p>Certify the metric view, and certify the Pages from their overflow menu. Then deal with the Ops dashboard from step 4.</p><p>The grants assume a group called <code>fraud_analysts</code>. Create it or use your own.</p><p>The docs' advice for stale assets is to restrict access. A deprecated tag warns people, but a restricted asset can't feed snippets to people who can't open it.</p></div><div>{{08_trust.sql}}
+<ol><li>Open the Ops dashboard and choose <b>Assign certification, Deprecated</b>.</li><li>Remove its sharing for everyone except its owner.</li></ol>
+<p class="sm mute">Users need only <code>SELECT</code> on the metric view. Source tables are checked against the metric view owner's rights, while row filters and masks still apply to the person asking.</p></div></div>
+
+<div class="step"><div><h3>10. Curate a small Genie Agent</h3><p>Curated Genie Agents count as authoritative sources too. Keep this one narrow. Databricks suggests five or fewer tables; you need one metric view.</p></div><div>
+<ol><li>Click <b>Genie Agents</b>, then <b>New</b>. Add only <code>card_fraud_metrics</code>.</li><li>Add the two example queries below.</li><li>Add one instruction: "If a month is still developing, say so, and don't call a fall an improvement."</li><li>Share it with the fraud team.</li></ol>{{09_agent.sql}}</div></div>
+
+<div class="step"><div><h3>11. Test it like a model, not a demo</h3><p>Ask these in Genie One as an ordinary fraud analyst, not as an admin. Admin access hides permission mistakes. Click the citation icons and check that your Page or metric view is there.</p></div><div>
+<table class="stack"><thead><tr><th>Ask</th><th>Pass</th><th>Fail means</th></tr></thead><tbody>
+<tr><td>What was our fraud rate in July 2026?</td><td>23.5 bps</td><td>18.1: Ops dashboard still winning. 40.3: first-party or unconfirmed cases included.</td></tr>
+<tr><td>And after recoveries?</td><td>13.9 bps</td><td>Net and gross names are blurred</td></tr>
+<tr><td>Fraud bps by merchant category, mature months</td><td>Digital goods first at 49.0</td><td>Synonym or maturity field not found</td></tr>
+<tr><td>Did fraud improve in November?</td><td>"Too early to say"</td><td>Maturity Page not published or not used</td></tr>
+<tr><td>How much friendly fraud did we have?</td><td>Explains it is excluded and reported separately</td><td>First-party Page missing a synonym</td></tr></tbody></table>
+<h3 style="margin-top:26px">The category answer to compare with</h3><div class="bars" id="cat" style="margin:12px 0"></div><p class="sm mute">Gross fraud rate in bps, June and July 2026.</p>
+<p>AI answers vary between runs, so ask each question a few times. Save them as benchmark questions on the Genie Agent and rerun them after every change. The docs don't say how quickly learned snippets appear, so a new workspace may show few at first.</p></div></div>
+
+<div class="step"><div><h3>12. Run it, and open it to other agents</h3><p>Open <b>Discover, Ontology</b> for Ontology Manager. Compare two numbers for your domain: how often Genie One <em>looked it up</em> and how often it <em>cited</em> it. Often looked up but rarely cited means your Pages don't answer what people ask.</p></div><div>
+<ul><li>Work through the <b>Review queue</b> weekly. It suggests domains to create and assets to add.</li><li>Use <b>Most referenced snippets</b> as a backlog. A snippet people depend on should become a Page.</li></ul>{{11_audit.sql}}
+<p>Agents outside Databricks, such as Claude or ChatGPT, read the same ontology over MCP. <code>ontology_search</code> finds context and <code>ontology_create_page</code> saves what an agent learned as a draft for a person to review. Every call runs with the caller's own permissions.</p>{{12_mcp.sh}}</div></div>
+</div>
+</section>
+
+<section id="library" class="softb">
+<h2>Eight more finance terms worth a Page</h2>
+<p><span>Good candidates share one trait: two competent people can calculate them differently. Start with the terms that have already caused an argument.</span></p>
+<table class="stack"><thead><tr><th>Term</th><th>Why people disagree</th><th>What the Page must settle</th></tr></thead><tbody>
+<tr><td>Account takeover</td><td>Overlaps with card-not-present fraud, since most takeovers end in an online purchase</td><td>Which label wins when both apply</td></tr>
+<tr><td>False positive ratio</td><td>Can mean good alerts per bad one, share of alerts that were wrong, or share of good customers blocked</td><td>The exact fraction, and whether it counts alerts, transactions or customers</td></tr>
+<tr><td>Prevented loss</td><td>Five retries of one stolen card can count once or five times</td><td>Deduplication rule and time window</td></tr>
+<tr><td>VAMP ratio</td><td>Visa's own measure is easily confused with your fraud rate. It counts fraud reports plus disputes, not dollars.</td><td>That it is a separate metric. Visa's merchant threshold is 1.5% in most regions since April 2026, from 1,500 cases a month. <a href="https://corporate.visa.com/content/dam/VCOM/corporate/visa-perspectives/security-and-trust/documents/visa-acquirer-monitoring-program-fact-sheet-2025.pdf">Visa</a></td></tr>
+<tr><td>SAR filing clock</td><td>Starts at initial detection, which teams date differently</td><td>US banks have 30 calendar days, or up to 60 if no suspect is known. Record what "detection" means for you. <a href="https://www.ecfr.gov/current/title-31/subtitle-B/chapter-X/part-1020/subpart-C/section-1020.320">31 CFR 1020.320</a></td></tr>
+<tr><td>Net charge-off rate</td><td>Annualized or not, average or closing balances</td><td>Annualization factor and denominator</td></tr>
+<tr><td>Non-performing loan</td><td>Days past due, or judged unlikely to pay</td><td>Trigger, cure period, and whether one bad loan taints the customer</td></tr>
+<tr><td>Net interest margin</td><td>Which assets count as earning, and which day-count is used</td><td>Asset scope, day-count and tax adjustment</td></tr></tbody></table>
+<p style="margin-top:18px"><span>For anti-money-laundering or credit work, check <a href="https://docs.databricks.com/aws/en/genie-one/genie-for-industries">Genie for Industries</a> first. It includes ready-made KYC and AML, credit, and treasury packs that map your tables to standard definitions. They rely on preview features.</span></p>
+</section>
+
+<section id="traps">
+<h2>Six ways this can hurt a fraud team</h2>
+<div class="traps">
+<div><h3>Publishing your detection rules</h3><p>Anyone who can open the domain can read its published Pages. Write "velocity rule on new devices", not the threshold that triggers it.</p></div>
+<div><h3>Leaking thresholds through Power BI</h3><p>Connect Power BI and its measure definitions become snippets for <em>every</em> account user. You can't limit them to a group, only turn off that connection's ontology setting.</p></div>
+<div><h3>Naming a real case</h3><p>Page text may be replicated globally and must not contain personal or regulated data. US rules also bar disclosing anything that reveals a suspicious activity report exists, so never use a live case as an example.</p></div>
+<div><h3>Needing your own encryption keys</h3><p>Pages and snippets don't support customer-managed keys. If your policy requires them for all content, settle that before you start.</p></div>
+<div><h3>Letting Genie Code tidy up</h3><p>In Ontology Manager, Genie Code acts without a separate confirmation. That includes deleting domains and their Pages, and it can't be undone. Keep Page text in Git and push it through the API.</p></div>
+<div><h3>Modeling everything</h3><p>Two hundred half-maintained Pages rank as authority and are quietly wrong. Ten owned ones beat them. Give each an owner and a review date.</p></div>
+</div></section>
+
+<section id="proof" class="softb">
+<h2>Databricks' own test shows a large gain, with caveats</h2>
+<div class="two"><div><h3>Task runs passed</h3><div class="bars" id="bench" style="margin:14px 0"></div><p class="sm mute">Average tokens per run: 432 thousand for Genie, 889 thousand for Agent A, 1.05 million for Agent B. Five runs per task.</p></div>
+<div><h3>Read it as a vendor benchmark</h3><ul><li>Databricks built it with Turing. The workspace is a fictional UK energy supplier, not a bank.</li><li>The rival agents aren't named, and were deliberately not given Genie's tools, so this measures the value of context more than of any model.</li><li>The workspace was already rich in notebooks and dashboards. A new one has less to learn from.</li></ul><p>Your step 11 questions, on your data, are better evidence. <a href="https://www.databricks.com/blog/genie-genie-ontology-delivers-16-accuracy-less-half-tokens">Read the benchmark</a></p></div></div>
+</section>
+
+<section id="plan" class="deep">
+<h2>Your first month at work</h2>
+<div class="weeks">
+<div><b>Week 1</b><span>Collect the ten questions leaders ask most. Run them past two analysts separately. Every mismatch is a candidate term.</span></div>
+<div><b>Week 2</b><span>Take the three worst terms through step 2. Build one metric view and one domain. Restrict Page publishing.</span></div>
+<div><b>Week 3</b><span>Publish three to five Pages. Certify, retire old dashboards, and record how many of your ten questions pass.</span></div>
+<div><b>Week 4</b><span>Open it to one team. Read the citations with them, fix what they catch, and only then start the next domain.</span></div>
+</div><p class="sm mute" style="margin-top:16px"><span>This schedule is my suggestion, not Databricks guidance.</span></p>
+</section>
+
+<section id="quiz">
+<h2>Check yourself</h2>
+<p id="score" aria-live="polite">Six questions. Pick an answer to see why.</p>
+<div id="qs"></div>
+</section>
+
+<footer class="softb">
+<h2 style="font-size:26px">What was tested, and sources</h2>
+<p><span><b>Run for real:</b> the lab tables, conflict query, column comments and every measure formula, on open-source Spark 4.3. That version lacks joins and synonyms in metric views, so the formulas ran over a pre-joined table. <b>Not run:</b> the version 1.1 metric view as a whole and steps 7 to 12, because I had no Databricks workspace. Those follow the AWS docs dated 23 December 2026. Azure and Google Cloud may differ.</span></p>
+<p><span>At the time of writing, curating snippets is free, though Databricks says pricing may change. Genie Code and the SQL warehouse are billed separately.</span></p>
+<p class="sm" id="src"></p>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
+/* simulator */
+const T=['t-lock','t-mv','t-cert','t-page'],S=[
+ {id:'page',n:'"Fraud rate" Page',k:'Modeled. Names the official measure',v:'',m:1},
+ {id:'mv',n:'Metric view: gross_fraud_bps',k:'Modeled',v:'23.5',m:1},
+ {id:'ops',n:'Snippet from the Ops dashboard',k:'Learned. Old, but opened daily',v:'18.1'},
+ {id:'fin',n:'Snippet from a Finance query',k:'Learned. Net of recoveries',v:'13.9'},
+ {id:'dis',n:'Snippet from a Disputes query',k:'Learned. Counts every case',v:'40.3'}];
+const li={};S.forEach(s=>{const e=li[s.id]=document.createElement('li');e.innerHTML=`<span></span><span><b>${s.n}</b><small></small></span><strong>${s.v}</strong>`});
+function sim(){
+ const [lock,mv,cert,page]=T.map(i=>$(i).checked),L=$('list'),old={};
+ $('t-cert').disabled=!mv;
+ for(const e of L.children)old[e.dataset.id]=e.getBoundingClientRect().top;
+ let o=[];if(page)o.push('page');if(mv)o.push('mv');if(!lock)o.push('ops');o.push('fin','dis');if(lock)o.push('ops');
+ L.replaceChildren(...o.map((id,i)=>{const e=li[id],s=S.find(x=>x.id==id);e.dataset.id=id;const off=id=='ops'&&lock;
+  e.className=(s.m?'mod ':'')+(off?'off ':'')+((id=='mv'||(!mv&&i==0&&!page))?'win':'');e.children[0].textContent=off?'':i+1;
+  e.querySelector('small').textContent=off?'Not visible to this user':s.k+(id=='mv'&&cert?', certified':'');return e}));
+ if(!still)for(const e of L.children){const p=old[e.dataset.id],d=p==null?0:p-e.getBoundingClientRect().top;e.animate(p==null?[{opacity:0,transform:'translateX(30px)'},{opacity:1,transform:'none'}]:[{transform:`translateY(${d}px)`},{transform:'none'}],{duration:450,easing:'ease-out'})}
+ let a,w,g=0;
+ if(mv&&page){a='23.5';g=1;w=(cert?'Governed, certified and explained. ':'Governed and explained. Certify it to strengthen the signal. ')+'The agent runs the metric view, cites the Page, and can warn that recent months are incomplete.'}
+ else if(mv){a='23.5';g=1;w='Right number'+(cert?' from a certified source':'')+'. But nothing yet explains gross versus net, or warns about recent months.'}
+ else if(page){a='23.5?';w='The agent knows the definition, but must write the SQL itself each time. It can still slip.'}
+ else if(lock){a='13.9';w='You removed one bad source and got a different wrong answer. Hiding is not defining. The agent might also ask which rate you mean.'}
+ else{a='18.1';w='Only learned knowledge exists, so the popular dashboard wins. It counts cases, not dollars, and dates them by report date.'}
+ $('ans').innerHTML=a+'<small>bps</small>';$('ans').className=g?'good':'bad';$('why').textContent=w}
+T.forEach(i=>$(i).addEventListener('change',()=>{if(i=='t-mv'&&!$(i).checked)$('t-cert').checked=false;run=0;sim()}));
+let run=0;
+const clear=()=>{T.forEach(i=>$(i).checked=false);sim()};
+$('play').onclick=async()=>{const me=run=Date.now();clear();for(const i of T){await wait(1900);if(run!=me)return;$(i).checked=true;sim()}};
+$('reset').onclick=()=>{run=0;clear()};sim();
+/* flow */
+const box=(x,y,w,h,t,s,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f||'var(--bg)'}" stroke="currentColor" stroke-width="1"/><text x="${x+w/2}" y="${y+h/2+(s?-3:5)}" text-anchor="middle" font-size="14" font-weight="600" ${f=='var(--deep)'?'style="fill:#fff"':''}>${t}</text>${s?`<text x="${x+w/2}" y="${y+h/2+15}" text-anchor="middle" font-size="12" ${f=='var(--deep)'?'style="fill:#fff"':''}>${s}</text>`:''}`;
+const wire=(d,n,c)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>`+Array.from({length:n},(_,i)=>`<circle class="dot" r="5" fill="${c||'var(--bar)'}"><animateMotion dur="3s" begin="${-i*3/n}s" repeatCount="indefinite" path="${d}"/></circle>`).join('');
+$('g0').innerHTML=['Dashboards','SQL queries, dbt','Metric views','Power BI models'].map((t,i)=>wire(`M160 ${40+i*46}C200 ${40+i*46} 200 109 238 109`,1,i==3?'var(--hotbar)':'')+box(10,22+i*46,150,36,t)).join('')+box(240,80,150,58,'Snippets','learned knowledge');
+$('g1').innerHTML=['Metric views','Domains and Pages','Certification','Genie Agents'].map((t,i)=>wire(`M160 ${238+i*46}C200 ${238+i*46} 200 307 238 307`,1)+box(10,220+i*46,150,36,t)).join('')+box(240,278,150,58,'Your definitions','modeled knowledge','light-dark(#d9ebec,#12383c)');
+$('g2').innerHTML=wire('M390 109C430 109 430 208 468 208',2)+wire('M390 307C430 307 430 208 468 208',2)+box(470,174,116,68,'Permission','can they see it?')+wire('M586 208L628 208',2)+box(630,164,140,88,'Rank by trust','modeled goes first','var(--deep)');
+$('g3').innerHTML=['Genie One','Genie Code','Claude, ChatGPT, yours'].map((t,i)=>wire(`M770 208C800 208 795 ${118+i*90} 818 ${118+i*90}`,1)+box(820,94+i*90,172,48,t,i==2?'over MCP':'built in')).join('');
+const ST=[['Learn','Databricks reads work your teams already produce and distills it into snippets, such as "revenue questions use the certified Finance dashboard". Each snippet gets an authority score based on its origin, use and freshness.'],['Model','People state what must be exact. For our desk that is one metric view, one domain with a subdomain, and four Pages.'],['Resolve','For each question, sources the user can\'t see are dropped. The rest are ranked, with modeled and certified knowledge generally above learned. If a conflict can\'t be settled, the agent may ask the user.'],['Serve','Genie One and Genie Code use the ontology automatically. Other agents call it through MCP tools. All of them work from the same ranked knowledge, so they are far less likely to contradict each other.']];
+$('stages').innerHTML='<button data-i="-1">Whole picture</button>'+ST.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('')+'<button id="tour" class="main">Play the tour</button>';
+function stage(i){document.querySelectorAll('#stages [data-i]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));document.querySelectorAll('.flow [data-s]').forEach(g=>g.classList.toggle('dim',i>=0&&g.dataset.s!=i));$('stagetext').textContent=i<0?'Two streams of knowledge meet, are filtered and ranked, then reach every agent. Choose a stage, or play the tour.':ST[i][1]}
+let tr=0;$('stages').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const me=tr=Date.now();if(b.id=='tour'){for(let i=0;i<4;i++){stage(i);await wait(6500);if(tr!=me)return}stage(-1)}else stage(+b.dataset.i)};stage(-1);
+/* definitions */
+$('defs').innerHTML=[['Ops dashboard','Every case, by number','All authorizations','Report date',18.1],['Disputes query','Every case, by value','Settled volume','Transaction date',40.3],['Finance','Confirmed third-party value, minus recoveries','Settled volume','Transaction date',13.9],['Risk policy (chosen)','Confirmed third-party value','Settled volume','Transaction date',23.5]].map((r,i)=>`<tr>${r.slice(0,4).map(c=>`<td>${c}</td>`).join('')}<td class="num" style="min-width:190px"><div class="bars" style="display:block"><div><i class="${i==3?'k':''}" style="width:${r[4]/40.3*110}px"></i>${r[4]}</div></div></td></tr>`).join('');
+/* entities */
+const P=[['Fraud rate in July',['au','fc','fr','e2','e4','e5'],'Authorization supplies settled volume and the date. Fraud case supplies confirmed, third-party losses. The result is 23.5 bps.'],['Worst merchant category',['au','fc','me','fr','e2','e3','e4','e5'],'Add the merchant link. Many authorizations point to one merchant, so grouping by category never duplicates a loss.'],['Is this account a repeat victim?',['ac','au','fc','e1','e2'],'Follow account to authorization to fraud case. This needs case-level data, so it is a job for investigators with access, not for the shared metric view.']];
+$('ent').innerHTML=`<g data-e="e1">${wire('M190 90L388 90',1)}<text x="289" y="78" text-anchor="middle" font-size="13">makes many</text></g><g data-e="e3">${wire('M800 90L602 90',1)}<text x="701" y="78" text-anchor="middle" font-size="13">accepts many</text></g><g data-e="e2">${wire('M445 130L445 228',1)}<text x="434" y="184" text-anchor="end" font-size="13">has zero or one</text></g><g data-e="e4">${wire('M560 130C600 200 720 215 797 250',1)}<text x="700" y="198" font-size="13">settled volume</text></g><g data-e="e5">${wire('M600 270L797 270',1)}<text x="698" y="292" text-anchor="middle" font-size="13">confirmed loss</text></g>`+`<g data-e="ac">${box(10,50,180,80,'Account','account_id')}</g><g data-e="au">${box(390,50,210,80,'Authorization','card_txn')}</g><g data-e="me">${box(802,50,188,80,'Merchant','category')}</g><g data-e="fc">${box(390,230,210,80,'Fraud case','type, status, recovery')}</g><g data-e="fr">${box(800,230,190,80,'Fraud rate','card_fraud_metrics','var(--deep)')}</g>`;
+$('paths').innerHTML=P.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+function path(i){document.querySelectorAll('#paths button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));document.querySelectorAll('#ent [data-e]').forEach(g=>g.classList.toggle('dim',!P[i][1].includes(g.dataset.e)));$('pathtext').textContent=P[i][2]}
+$('paths').onclick=e=>{const b=e.target.closest('button');if(b)path(+b.dataset.i)};path(0);
+/* maturity */
+const M=['Jun','Jul','Aug','Sep','Oct','Nov'],D=[[10.3,15.2,19.7,23.7,24.7,24.7],[,8.3,15.2,18.4,22.3,23.5],[,,7.3,15.3,19.9,24.2],[,,,6.7,14.3,18.9],[,,,,6.6,14.3],[,,,,,6.6]],E=['30 June','31 July','31 August','30 September','31 October','30 November'],age=(m,s)=>(Date.UTC(2026,6+s,0)-Date.UTC(2026,6+m,0))/864e5;
+$('cols').innerHTML=M.map((_,i)=>`<div><i style="height:${D[i][5]/28*100}%"></i><u></u><b></b></div>`).join('');$('xl').innerHTML=M.map(m=>`<span>${m}</span>`).join('');
+function snap(s){$('snap').value=s;$('snap').setAttribute('aria-valuetext',E[s]);$('mlabel').textContent='Report run on '+E[s]+' 2026';[...$('cols').children].forEach((c,i)=>{const v=D[i][s];c.children[1].style.height=(v||0)/28*100+'%';c.children[1].className=age(i,s)>=120?'':'y';c.children[2].style.bottom=`calc(${(v||0)/28*100}% + 4px)`;c.children[2].textContent=v?v.toFixed(1):'';c.title=v?`${M[i]}: ${v} bps, ${age(i,s)} days after month end`:`${M[i]} has not finished yet`})}
+let mr=0;$('snap').oninput=e=>{mr=0;snap(+e.target.value)};$('mplay').onclick=async()=>{const me=mr=Date.now();for(let s=0;s<6;s++){snap(s);await wait(1400);if(mr!=me)return}};snap(5);
+/* bars */
+const bars=(id,a,mx,u)=>$(id).innerHTML=a.map(([n,v,k])=>`<span>${n}</span><div title="${n}: ${v}${u}"><i class="${k?'k':''}" style="width:calc((100% - 62px)*${v/mx})"></i>${v.toFixed(u?0:1)}${u}</div>`).join('');
+bars('cat',[['Digital goods',49,1],['Electronics',31.8,1],['Travel',28.2,1],['Fuel',7.2,1],['Grocery',4.5,1]],49,'');bars('bench',[['Genie with ontology',91,1],['Agent B',58],['Agent A',45]],91,'%');
+/* steps */
+const KEY='uo-guide-steps';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const st=[...document.querySelectorAll('.step')];st.forEach((e,i)=>{const l=document.createElement('label');l.className='done';l.innerHTML=`<input type="checkbox" id="step-${i+1}">Done`;e.children[0].append(l);const c=l.firstChild;c.checked=!!done[i+1];c.onchange=()=>{done[i+1]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}prog()}});
+function prog(){const n=st.filter((_,i)=>$('step-'+(i+1)).checked).length;$('pbar').style.width=n/st.length*100+'%';$('ptext').textContent=`${n} of ${st.length} steps done. Progress is kept in this browser.`}prog();
+document.querySelectorAll('.code button').forEach(b=>b.onclick=async()=>{const p=b.parentNode.querySelector('pre');try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(p);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1600)});
+/* quiz */
+const Q=[['A snippet says fraud rate is count-based. That is wrong. What do you do?',['Edit the snippet in Ontology Manager','Fix the source asset, or define the term as modeled knowledge','Delete the dashboard\'s tables'],1,'Snippets can\'t be edited. Change what they were learned from, or publish a metric view or Page that outranks them.'],
+['You tag a table with fraud_risk/card_fraud. Does it also get the fraud_risk tag?',['Yes, tags roll up','No, each level has its own tag'],1,'They are independent tags. The asset still appears when someone browses the direct parent domain.'],
+['An analyst can\'t open the Finance dashboard. Will Genie One use its snippets for them?',['Yes, snippets are only metadata','No, snippets follow the source\'s permissions'],1,'Snippets from Databricks assets are gated by Unity Catalog permissions. Snippets from Power BI are the exception.'],
+['November shows 6.6 bps against 23.5 in July. What should the agent say?',['Fraud fell 72%','November is still developing, so it can\'t be compared yet'],1,'Cases arrive up to 118 days late. July itself showed only 8.3 bps at the end of July.'],
+['You have a Page but no metric view. What is still weak?',['Nothing, Pages rank highest','The agent must write the SQL itself each time'],1,'The Page fixes the meaning. The metric view fixes the calculation. You want both.'],
+['Your domain is often retrieved but rarely cited. What does that suggest?',['Its Pages and snippets don\'t answer the questions asked','Users lack permission'],0,'That is the docs\' cue to review the content or add modeled knowledge such as metric views.']];
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><h3>${q[0]}</h3><div class="row">${q[1].map((a,j)=>`<button data-q="${i}" data-a="${j}">${a}</button>`).join('')}</div><p hidden></p></div>`).join('');
+let sc={};$('qs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q,q=Q[i],d=b.closest('.q'),ok=+b.dataset.a==q[2];if(!(i in sc))sc[i]=ok;d.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('r',j==q[2]);x.classList.toggle('w',x==b&&!ok)});const p=d.querySelector('p');p.hidden=false;p.textContent=(ok?'Correct. ':'Not quite. ')+q[3];const v=Object.values(sc);$('score').textContent=`${v.filter(Boolean).length} right first time, ${v.length} of 6 answered.`};
+const B='https://docs.databricks.com/aws/en/';
+$('src').innerHTML='Sources: '+[['Unity Ontology','unity-ontology/'],['Ontology Manager','unity-ontology/ontology-manager'],['Domains','uc-semantics/domains'],['Pages','uc-semantics/pages'],['Metric views','uc-semantics/metric-views/'],['Metric view YAML','uc-semantics/metric-views/yaml-reference'],['Certification','data-governance/unity-catalog/certify-deprecate-data'],['Governed tags','admin/governed-tags/manage-governed-tags'],['Power BI source','unity-ontology/external-knowledge-sources/power-bi'],['Genie Agents','genie-agents/best-practices'],['Ontology MCP tools','agents/mcp-tools/unity-ontology'],['Genie One MCP server','agents/mcp-tools/genie-mcp'],['Launch post','https://www.databricks.com/blog/announcing-ga-genie-ontology'],['Pages API','https://docs.databricks.com/api/knowledge/v1/create-page.md']].map(([n,u])=>`<a href="${u[0]=='h'?u:B+u}">${n}</a>`).join(', ')+'.';
+}
+</script></body></html>
